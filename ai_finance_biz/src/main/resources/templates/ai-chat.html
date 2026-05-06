@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能财务AI助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-title p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .filter-bar {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .filter-select, .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 30px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-content pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .message-content code {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+        }
+
+        .message-content p {
+            margin-bottom: 10px;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .message-content li {
+            margin: 5px 0;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .input-area {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-box {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 5px;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .input-box:focus-within {
+            border-color: #667eea;
+        }
+
+        .message-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 15px;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            max-height: 120px;
+            min-height: 44px;
+            line-height: 1.5;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-questions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-desc {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .suggestion-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: left;
+        }
+
+        .suggestion-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-card h4 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .suggestion-card p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 滚动条样式 */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .filter-bar {
+                padding: 10px 15px;
+            }
+
+            .chat-messages {
+                padding: 15px;
+            }
+
+            .input-area {
+                padding: 15px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-icon">📊</div>
+                <div class="header-title">
+                    <h1>智能财务AI助手</h1>
+                    <p>基于MiniMax大模型驱动</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="clearHistory()">清空对话</button>
+                <button class="header-btn" onclick="exportChat()">导出记录</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">报表类型</span>
+                <select class="filter-select" id="reportType">
+                    <option value="">全部报表</option>
+                    <option value="monthly">月度报表</option>
+                    <option value="quarterly">季度报表</option>
+                    <option value="yearly">年度报表</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">开始日期</span>
+                <input type="date" class="filter-input" id="startDate">
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">结束日期</span>
+                <input type="date" class="filter-input" id="endDate">
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message" id="welcomeMessage">
+                <div class="welcome-icon">🤖</div>
+                <h2 class="welcome-title">欢迎使用智能财务AI助手</h2>
+                <p class="welcome-desc">我可以帮您分析财务报表、解读财务指标、解答财务问题</p>
+                <div class="suggestions">
+                    <div class="suggestion-card" onclick="askQuestion('分析本月的财务状况，包括收入、支出和利润情况')">
+                        <h4>📈 本月财务分析</h4>
+                        <p>查看收入、支出和利润情况</p>
+                    </div>
+                    <div class="suggestion-card" onclick="askQuestion('帮我计算毛利率和净利率，并给出分析建议')">
+                        <h4>💰 财务指标计算</h4>
+                        <p>计算毛利率、净利率等指标</p>
+                    </div>
+                    <div class="suggestion-card" onclick="askQuestion('对比分析本季度与上季度的财务数据变化')">
+                        <h4>📊 季度对比分析</h4>
+                        <p>对比分析不同期间的财务数据</p>
+                    </div>
+                    <div class="suggestion-card" onclick="askQuestion('识别当前可能存在的财务风险并提出建议')">
+                        <h4>⚠️ 风险识别</h4>
+                        <p>识别潜在财务风险</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="quick-questions">
+                <button class="quick-btn" onclick="askQuestion('本月总收入是多少？')">本月总收入</button>
+                <button class="quick-btn" onclick="askQuestion('分析资产负债情况')">资产负债分析</button>
+                <button class="quick-btn" onclick="askQuestion('现金流状况如何？')">现金流状况</button>
+                <button class="quick-btn" onclick="askQuestion('给出财务建议')">财务建议</button>
+            </div>
+            <div class="input-wrapper">
+                <div class="input-box">
+                    <textarea 
+                        class="message-input" 
+                        id="messageInput" 
+                        placeholder="输入您的财务问题..."
+                        rows="1"
+                        onkeydown="handleKeyDown(event)"
+                        oninput="autoResize(this)"
+                    ></textarea>
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 会话ID
+        let sessionId = localStorage.getItem('ai_finance_session_id') || '';
+        if (!sessionId) {
+            sessionId = 'session_' + Date.now();
+            localStorage.setItem('ai_finance_session_id', sessionId);
+        }
+
+        // API基础URL
+        const API_BASE = 'http://localhost:8080/api';
+
+        // 是否正在等待响应
+        let isWaiting = false;
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期范围
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('startDate').value = formatDate(firstDay);
+            document.getElementById('endDate').value = formatDate(today);
+        });
+
+        // 格式化日期
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // 自动调整输入框高度
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        // 处理键盘事件
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || isWaiting) return;
+
+            // 清空欢迎消息
+            document.getElementById('welcomeMessage').style.display = 'none';
+
+            // 添加用户消息
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+
+            // 显示等待状态
+            showTypingIndicator();
+            isWaiting = true;
+
+            try {
+                // 获取筛选条件
+                const reportType = document.getElementById('reportType').value;
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+
+                // 调用后端API
+                const response = await fetch(`${API_BASE}/ai/report/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        sessionId: sessionId,
+                        reportType: reportType || null,
+                        startDate: startDate || null,
+                        endDate: endDate || null,
+                        withReportData: !!reportType
+                    })
+                });
+
+                const result = await response.json();
+
+                // 移除等待指示器
+                removeTypingIndicator();
+
+                if (result.success) {
+                    // 更新会话ID
+                    if (result.sessionId) {
+                        sessionId = result.sessionId;
+                        localStorage.setItem('ai_finance_session_id', sessionId);
+                    }
+                    // 添加AI回复
+                    addMessage('assistant', result.message || '抱歉，我现在无法回答您的问题。');
+                } else {
+                    addMessage('assistant', '服务异常: ' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('请求失败:', error);
+                removeTypingIndicator();
+                addMessage('assistant', '网络连接失败，请检查后端服务是否启动。错误: ' + error.message);
+            }
+
+            isWaiting = false;
+        }
+
+        // 添加消息到聊天界面
+        function addMessage(role, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const avatar = role === 'user' ? '👤' : '🤖';
+            const formattedContent = formatContent(content);
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">${formattedContent}</div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 格式化内容（处理Markdown）
+        function formatContent(content) {
+            if (!content) return '';
+
+            // 转义HTML
+            let formatted = content
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // 处理代码块
+            formatted = formatted.replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+
+            // 处理行内代码
+            formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // 处理加粗
+            formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+            // 处理斜体
+            formatted = formatted.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+            // 处理换行
+            formatted = formatted.replace(/\n/g, '<br>');
+
+            return formatted;
+        }
+
+        // 显示等待指示器
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const indicator = document.createElement('div');
+            indicator.className = 'message assistant';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 移除等待指示器
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // 快捷提问
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        // 清空对话历史
+        function clearHistory() {
+            if (confirm('确定要清空所有对话记录吗？')) {
+                // 清空本地存储的会话ID
+                localStorage.removeItem('ai_finance_session_id');
+                sessionId = 'session_' + Date.now();
+                localStorage.setItem('ai_finance_session_id', sessionId);
+
+                // 清空聊天界面
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '';
+                
+                // 显示欢迎消息
+                chatMessages.innerHTML = `
+                    <div class="welcome-message" id="welcomeMessage">
+                        <div class="welcome-icon">🤖</div>
+                        <h2 class="welcome-title">欢迎使用智能财务AI助手</h2>
+                        <p class="welcome-desc">我可以帮您分析财务报表、解读财务指标、解答财务问题</p>
+                        <div class="suggestions">
+                            <div class="suggestion-card" onclick="askQuestion('分析本月的财务状况，包括收入、支出和利润情况')">
+                                <h4>📈 本月财务分析</h4>
+                                <p>查看收入、支出和利润情况</p>
+                            </div>
+                            <div class="suggestion-card" onclick="askQuestion('帮我计算毛利率和净利率，并给出分析建议')">
+                                <h4>💰 财务指标计算</h4>
+                                <p>计算毛利率、净利率等指标</p>
+                            </div>
+                            <div class="suggestion-card" onclick="askQuestion('对比分析本季度与上季度的财务数据变化')">
+                                <h4>📊 季度对比分析</h4>
+                                <p>对比分析不同期间的财务数据</p>
+                            </div>
+                            <div class="suggestion-card" onclick="askQuestion('识别当前可能存在的财务风险并提出建议')">
+                                <h4>⚠️ 风险识别</h4>
+                                <p>识别潜在财务风险</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // 调用后端清空历史
+                fetch(`${API_BASE}/ai/report/clear-history`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ sessionId: sessionId })
+                }).catch(err => console.error('清空历史失败:', err));
+            }
+        }
+
+        // 导出对话记录
+        function exportChat() {
+            const messages = document.querySelectorAll('.message');
+            if (messages.length === 0) {
+                alert('没有对话记录可导出');
+                return;
+            }
+
+            let content = '智能财务AI助手 - 对话记录\n';
+            content += '导出时间: ' + new Date().toLocaleString() + '\n';
+            content += '========================================\n\n';
+
+            messages.forEach(msg => {
+                const role = msg.classList.contains('user') ? '用户' : 'AI助手';
+                const msgContent = msg.querySelector('.message-content').innerText;
+                content += `[${role}]\n${msgContent}\n\n`;
+            });
+
+            // 创建下载
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `对话记录_${formatDate(new Date())}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
